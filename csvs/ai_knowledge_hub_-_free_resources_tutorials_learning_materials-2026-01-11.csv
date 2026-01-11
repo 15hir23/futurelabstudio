@@ -1,0 +1,94 @@
+=== METADATA ===
+URL,https://futurelabstudios.com/knowledge-hub
+Title,"AI Knowledge Hub - Free Resources, Tutorials & Learning Materials"
+Description,"AI Enablement Studio providing customized AI tools, trainings, and fractional CTO services across India, South East Asia, Africa, and Middle East."
+Timestamp,2026-01-11T11:03:22.957Z
+AI Enhanced,Yes
+AI Provider,groq
+AI Model,llama-3.3-70b-versatile
+
+=== GRIDS ===
+
+Grid 1
+description,link,text,title
+Comprehensive guide to effective AI communication and prompt design,https://www.promptingguide.ai/,Prompt Engineering Guide,Prompt Engineering Guide
+Official OpenAI guide to crafting effective prompts for better results,https://platform.openai.com/docs/guides/prompt-engineering,OpenAI Prompt Engineering,OpenAI Prompt Engineering
+Understanding how to communicate safely and effectively with AI systems,https://www.anthropic.com/index/constitutional-ai-harmlessness-from-ai-feedback,Anthropic's Constitutional AI,Anthropic's Constitutional AI
+Google Research on improving AI reasoning through step-by-step thinking,https://arxiv.org/abs/2201.11903,Chain-of-Thought Prompting,Chain-of-Thought Prompting
+GPT-3 paper demonstrating few-shot learning and in-context learning techniques,https://arxiv.org/abs/2005.14165,Few-Shot Learning,Few-Shot Learning
+Catalog of prompt engineering patterns for conversational AI,https://arxiv.org/abs/2302.11382,Prompt Patterns,Prompt Patterns
+Framework for developing applications with language models,https://python.langchain.com/docs/get_started/introduction,LangChain Documentation,LangChain Documentation
+OpenAI research on scalable oversight of AI systems through debate,https://arxiv.org/abs/1805.00899,AI Safety via Debate,AI Safety via Debate
+Deep reinforcement learning from human preferences methodology,https://arxiv.org/abs/1706.03741,Human Feedback Training,Human Feedback Training
+Training language models to follow instructions with human feedback,https://arxiv.org/abs/2203.02155,Instruction Following,Instruction Following
+
+Grid 2
+description,link,text,title
+McKinsey's comprehensive analysis of AI capabilities across industries,https://www.mckinsey.com/capabilities/quantumblack/our-insights/the-state-of-ai-in-2023-generative-ais-breakout-year,AI Applications Overview,AI Applications Overview
+New England Journal of Medicine on AI's transformative medical applications,https://www.nejm.org/doi/full/10.1056/NEJMra1814259,AI in Healthcare,AI in Healthcare
+Nature: AlphaFold's breakthrough in protein structure prediction,https://www.nature.com/articles/s41586-021-03819-2,Computer Vision Applications,Computer Vision Applications
+Attention Is All You Need - the transformer architecture that revolutionized NLP,https://arxiv.org/abs/1706.03762,Natural Language Processing,Natural Language Processing
+Science journal on AI's role in accelerating research and discovery,https://www.science.org/doi/10.1126/science.aax3249,AI in Scientific Discovery,AI in Scientific Discovery
+Nature Machine Intelligence on autonomous AI systems and robotics,https://www.nature.com/articles/s42256-020-0146-9,Autonomous Systems,Autonomous Systems
+Bank for International Settlements report on AI applications in finance,https://www.bis.org/publ/work620.pdf,AI in Finance,AI in Finance
+DALL-E 2: Hierarchical text-conditional image generation research,https://arxiv.org/abs/2204.06125,Creative AI,Creative AI
+Nature Human Behaviour on AI's potential to transform education,https://www.nature.com/articles/s41562-020-0931-9,AI in Education,AI in Education
+Nature study on AI's potential to address climate change challenges,https://www.nature.com/articles/s41467-019-12808-z,Climate & Environment,Climate & Environment
+
+Grid 3
+description,link,text,title
+Latest AI research papers with code implementations and benchmarks,,Papers With Code,Papers With Code
+Andrew Ng's weekly AI news and insights from DeepLearning.AI,,The Batch Newsletter,The Batch Newsletter
+"Clear, interactive explanations of machine learning research",,Distill Journal,Distill Journal
+Curated Twitter list of leading AI researchers and practitioners,,AI Research Twitter Lists,AI Research Twitter Lists
+Latest AI research papers on the ArXiv preprint server,,ArXiv AI Section,ArXiv AI Section
+Official blog from Google AI Research with latest developments,,Google AI Blog,Google AI Blog
+Research updates and insights from OpenAI,,OpenAI Blog,OpenAI Blog
+AI safety and alignment research from Anthropic,,Anthropic Research,Anthropic Research
+In-depth AI coverage and analysis from MIT Technology Review,,MIT Technology Review AI,MIT Technology Review AI
+Stanford's annual comprehensive report on AI progress and trends,,AI Index Report,AI Index Report
+Industry consortium research on AI's benefits and challenges,,Partnership on AI,Partnership on AI
+Weekly newsletter on AI alignment and safety research,,AI Safety Newsletter,AI Safety Newsletter
+Weekly AI policy and research newsletter by Jack Clark,,Import AI Newsletter,Import AI Newsletter
+Comprehensive list of AI conference deadlines and proceedings,,AI Conferences,AI Conferences
+
+Grid 4
+description,link,text,title
+University of Helsinki's comprehensive introduction to AI concepts and applications,https://www.elementsofai.com/,Elements of AI,Elements of AI
+Technical foundations from MIT's computer science curriculum,https://ocw.mit.edu/courses/6-034-artificial-intelligence-fall-2010/,MIT AI Introduction,MIT AI Introduction
+Stanford's comprehensive AI curriculum and lecture materials,https://ai.stanford.edu/courses/,Stanford AI Course,Stanford AI Course
+The definitive textbook on artificial intelligence by Russell and Norvig,http://aima.cs.berkeley.edu/,AI: A Modern Approach,AI: A Modern Approach
+IEEE's official technical standards and definitions for artificial intelligence,https://standards.ieee.org/ieee/2857/7273/,AI Definitions - IEEE,AI Definitions - IEEE
+Historical perspective from the birthplace of AI research,https://www.dartmouth.edu/~vox/0605/0619ai.html,History of AI - Dartmouth,History of AI - Dartmouth
+"IBM's clear explanation of the distinctions between AI, ML, and deep learning",https://www.ibm.com/cloud/blog/ai-vs-machine-learning-vs-deep-learning-vs-neural-networks,AI vs ML vs DL,AI vs ML vs DL
+
+Grid 5
+description,link,text,title
+Nature study on AI's potential to address environmental challenges,https://www.nature.com/articles/s41467-019-12808-z,AI for Climate Change,AI for Climate Change
+New England Journal of Medicine on AI's medical applications,https://www.nejm.org/doi/full/10.1056/NEJMra1814259,AI in Healthcare,AI in Healthcare
+Science journal on AI's role in accelerating research and discovery,https://www.science.org/doi/10.1126/science.aax3249,AI for Scientific Discovery,AI for Scientific Discovery
+Nature Reviews Drug Discovery on AI's transformation of pharmaceutical research,https://www.nature.com/articles/s41573-019-0024-5,Drug Discovery,Drug Discovery
+Science: Using satellite imagery and machine learning to predict poverty,https://www.science.org/doi/10.1126/science.aaf7894,Poverty & Development,Poverty & Development
+Nature Communications on AI for natural disaster prediction and response,https://www.nature.com/articles/s41467-020-20314-w,Disaster Response,Disaster Response
+Nature: AI applications in agriculture and global food security,https://www.nature.com/articles/s41586-019-1293-2,Food Security,Food Security
+Nature Medicine on AI for mental health diagnosis and treatment,https://www.nature.com/articles/s41591-021-01382-3,Mental Health,Mental Health
+Nature Human Behaviour on AI's potential to democratize education,https://www.nature.com/articles/s41562-020-0931-9,Education Equity,Education Equity
+Nature Energy on AI for smart grids and energy efficiency,https://www.nature.com/articles/s41560-019-0425-z,Energy Optimization,Energy Optimization
+ACM CHI on AI technologies for improving accessibility and inclusion,https://dl.acm.org/doi/10.1145/3411764.3445715,Accessibility,Accessibility
+Nature Machine Intelligence on autonomous vehicles and traffic safety,https://www.nature.com/articles/s42256-020-0244-8,Transportation Safety,Transportation Safety
+
+=== TEXT CONTENT ===
+Text
+"A curated library of AI resources, from fundamental concepts to advanced research papers and practical tools."
+Essential knowledge for understanding artificial intelligence
+Start your AI journey here with foundational concepts that everyone should understand.
+Understanding artificial intelligence starts with grasping its basic definition and core concepts.
+
+=== LINKS ===
+URL,Text
+https://futurelabstudios.com/our-work,Our Offerings
+https://futurelabstudios.com/knowledge-hub,Knowledge Hub
+
+=== IMAGES ===
+URL,Alt Text
+https://futurelabstudios.com/images/FLlogo2.png,futurelab studios logo

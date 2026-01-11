@@ -1,0 +1,92 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FutureLab Studios – AI Concierge (Demo)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="bg-neutral-950 text-neutral-100">
+  <!-- Header -->
+  <header class="flex items-center justify-between px-8 py-5 border-b border-neutral-800">
+    <div class="text-xl font-semibold tracking-wide">futurelab <span class="font-light">studios</span></div>
+    <nav class="hidden md:flex gap-6 text-sm text-neutral-300">
+      <a href="#" class="hover:text-white">Home</a>
+      <a href="#" class="hover:text-white">About</a>
+      <a href="#" class="hover:text-white">Offerings</a>
+      <a href="#" class="hover:text-white">Knowledge Hub</a>
+      <a href="#" class="hover:text-white">Contact</a>
+    </nav>
+    <button class="px-4 py-2 rounded-xl bg-white text-black text-sm">Get in Touch</button>
+  </header>
+
+  <!-- Hero -->
+  <section class="px-8 py-20 max-w-6xl mx-auto grid md:grid-cols-2 gap-12 items-center">
+    <div>
+      <h1 class="text-4xl md:text-5xl font-semibold leading-tight">
+        Your AI Concierge for <br/> <span class="text-neutral-400">FutureLab Studios</span>
+      </h1>
+      <p class="mt-6 text-neutral-400 max-w-lg">
+        A conversational and voice-first assistant that helps visitors understand our workshops, tools, and advisory services — and guides them to the right next step.
+      </p>
+      <div class="mt-8 flex gap-4">
+        <button class="px-5 py-3 rounded-2xl bg-white text-black">Try the Assistant</button>
+        <button class="px-5 py-3 rounded-2xl border border-neutral-700 text-white">See How It Works</button>
+      </div>
+    </div>
+
+    <!-- Chat Widget -->
+    <div class="bg-neutral-900 border border-neutral-800 rounded-3xl shadow-xl flex flex-col h-[520px]">
+      <div class="p-4 border-b border-neutral-800 flex items-center justify-between">
+        <div>
+          <div class="font-medium">FutureLab AI</div>
+          <div class="text-xs text-neutral-400">Online • Global Concierge</div>
+        </div>
+        <div class="text-xs text-neutral-500">Demo UI</div>
+      </div>
+
+      <div class="flex-1 p-4 space-y-4 overflow-y-auto">
+        <div class="max-w-[80%] bg-neutral-800 rounded-2xl p-3 text-sm">
+          Hi! I’m the FutureLab AI concierge. I can help you explore workshops, custom tools, or talk to our team. What brings you here today?
+        </div>
+
+        <div class="max-w-[80%] ml-auto bg-white text-black rounded-2xl p-3 text-sm">
+          I want to know about your AI workshops.
+        </div>
+
+        <div class="max-w-[80%] bg-neutral-800 rounded-2xl p-3 text-sm">
+          Great! We run hands-on AI literacy workshops for leadership teams, organizations, and communities. Would you like this for your company, school, or NGO?
+        </div>
+      </div>
+
+      <div class="p-4 border-t border-neutral-800 flex gap-3 items-center">
+        <button title="Voice (mock)" class="p-3 rounded-xl border border-neutral-700 hover:bg-neutral-800">
+          🎤
+        </button>
+        <input class="flex-1 bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-sm outline-none" placeholder="Type your message..." />
+        <button class="px-4 py-3 rounded-xl bg-white text-black text-sm">Send</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t border-neutral-800 px-8 py-10 text-sm text-neutral-400">
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between gap-6">
+      <div>
+        <div class="text-white font-medium">futurelab studios</div>
+        <div class="mt-2">Enabling Abundance</div>
+      </div>
+      <div class="flex gap-6">
+        <a href="#" class="hover:text-white">Privacy</a>
+        <a href="#" class="hover:text-white">Terms</a>
+        <a href="#" class="hover:text-white">Contact</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
