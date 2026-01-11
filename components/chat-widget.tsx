@@ -300,7 +300,15 @@ async function searchKnowledge(query: string): Promise<string | null> {
     return `${FUTURELAB_KNOWLEDGE.offerings.workshops.description}\n\nOur programs:\n\n${workshopInfo}\n\nWe also offer free resources in our Knowledge Hub with tutorials, guides, and learning materials. Learn more at https://futurelabstudios.com/our-work`
   }
   
-  // PRIORITY 1: Try to fetch from live website first
+  // PRIORITY 1: Check pricing queries FIRST (before website search)
+  if (lowerQuery.includes('paid') || lowerQuery.includes('free') || lowerQuery.includes('price') || 
+      lowerQuery.includes('cost') || lowerQuery.includes('pricing') || lowerQuery.includes('fee') || 
+      lowerQuery.includes('charge') || lowerQuery.includes('how much') || lowerQuery.includes('offer') ||
+      lowerQuery.includes('offers')) {
+    return `FutureLab Studios offers both paid services and free resources:\n\nPaid Services:\n• AI Enablement Workshops - Custom pricing based on team size and program\n• Custom AI Tools - Project-based pricing tailored to your needs\n• Fractional CTO Services - Flexible engagement models\n\nFree Resources:\n• Knowledge Hub - Free AI resources, tutorials, and learning materials\n• Open Community - Join our WhatsApp community for free\n\nFor specific pricing, please contact us at contact@futurelabstudios.com or visit https://futurelabstudios.com/our-work to learn more about our offerings.`
+  }
+  
+  // PRIORITY 2: Try to fetch from live website
   try {
     // Expand query for better matching - understand intent
     let searchQuery = query
@@ -406,7 +414,7 @@ async function searchKnowledge(query: string): Promise<string | null> {
     console.error('Error fetching from live website:', error)
   }
   
-  // PRIORITY 2: Fallback to CSV data (scraped website content)
+  // PRIORITY 3: Fallback to CSV data (scraped website content)
   try {
     const csvData = await loadCSVKnowledgeClient()
     if (csvData && csvData.length > 0) {
@@ -423,7 +431,10 @@ async function searchKnowledge(query: string): Promise<string | null> {
         // Search in title with expanded terms
         const titleLower = (data.title || '').toLowerCase()
         if (titleLower && searchTerms.some(term => titleLower.includes(term))) {
-          results.push(`${data.title}\n${data.description || ''}\n${data.url || ''}`)
+          // Remove links from title/description results
+          const desc = (data.description || '').replace(/https?:\/\/[^\s\n]+/g, '').trim()
+          const result = desc ? `${data.title}\n${desc}` : data.title
+          results.push(result)
         }
         
         // Search in text content with expanded terms
@@ -432,14 +443,14 @@ async function searchKnowledge(query: string): Promise<string | null> {
           return searchTerms.some(term => textLower.includes(term))
         }) || []
         if (matchingText.length > 0) {
-          const textSnippet = matchingText.slice(0, 2).join('\n\n')
-          // Use a shorter, cleaner prefix for knowledge hub
-          const sourceLabel = data.title?.includes('Knowledge Hub') 
-            ? 'From our Knowledge Hub' 
-            : data.title?.includes('AI Knowledge Hub')
-            ? 'From our Knowledge Hub'
-            : `From ${data.title}`
-          results.push(`${sourceLabel}:\n\n${textSnippet}`)
+          // Remove links from text snippet
+          const textSnippet = matchingText.slice(0, 2)
+            .map((text: string) => text.replace(/https?:\/\/[^\s\n]+/g, '').trim())
+            .filter((text: string) => text.length > 0)
+            .join('\n\n')
+          if (textSnippet) {
+            results.push(textSnippet)
+          }
         }
         
         // Search in grids (for knowledge hub resources, tools, etc.) with expanded terms
@@ -451,26 +462,17 @@ async function searchKnowledge(query: string): Promise<string | null> {
           const gridInfo = matchingGrids.slice(0, 5).map((grid: any) => {
             const title = grid.title || grid.text || ''
             const desc = grid.description || ''
-            const link = grid.link || ''
             
-            // Format more naturally
-            if (link && desc) {
-              return `${title}\n${desc}\n${link}`
-            } else if (link) {
-              return `${title}\n${link}`
-            } else if (desc) {
+            // Remove links - only show title and description
+            if (desc) {
               return `${title}: ${desc}`
             }
             return title
-          }).join('\n\n')
+          }).filter((item: string) => item.trim().length > 0).join('\n\n')
           
-          // Use a shorter, cleaner prefix for knowledge hub
-          const sourceLabel = data.title?.includes('Knowledge Hub') 
-            ? 'From our Knowledge Hub' 
-            : data.title?.includes('AI Knowledge Hub')
-            ? 'From our Knowledge Hub'
-            : `From ${data.title}`
-          results.push(`${sourceLabel}:\n\n${gridInfo}`)
+          if (gridInfo) {
+            results.push(gridInfo)
+          }
         }
         
         // Search in lists with expanded terms
@@ -479,20 +481,29 @@ async function searchKnowledge(query: string): Promise<string | null> {
           return searchTerms.some(term => listText.includes(term))
         }) || []
         if (matchingLists.length > 0) {
-          const listItems = matchingLists[0].slice(0, 8).join('\n• ')
-          // Use a shorter, cleaner prefix for knowledge hub
-          const sourceLabel = data.title?.includes('Knowledge Hub') 
-            ? 'From our Knowledge Hub' 
-            : data.title?.includes('AI Knowledge Hub')
-            ? 'From our Knowledge Hub'
-            : `From ${data.title}`
-          results.push(`${sourceLabel}:\n\n• ${listItems}`)
+          // Only show list items that are meaningful (not empty, not just "Item")
+          const meaningfulItems = matchingLists[0]
+            .filter((item: string) => 
+              item.trim().length > 3 && 
+              !item.toLowerCase().startsWith('item') &&
+              !item.toLowerCase().includes('grid')
+            )
+            .map((item: string) => item.replace(/https?:\/\/[^\s\n]+/g, '').trim()) // Remove links
+            .filter((item: string) => item.length > 0)
+            .slice(0, 5)
+          
+          if (meaningfulItems.length > 0) {
+            const listItems = meaningfulItems.join('\n• ')
+            results.push(listItems)
+          }
         }
       }
       
       // Special handling for organizations/clients queries
       if (lowerQuery.includes('organis') || lowerQuery.includes('organiz') || lowerQuery.includes('client') || 
-          lowerQuery.includes('partner') || lowerQuery.includes('worked with') || lowerQuery.includes('work with')) {
+          lowerQuery.includes('partner') || lowerQuery.includes('worked with') || lowerQuery.includes('work with') ||
+          (lowerQuery.includes('companies') && (lowerQuery.includes('work') || lowerQuery.includes('with'))) ||
+          (lowerQuery.includes('company') && (lowerQuery.includes('work') || lowerQuery.includes('with')) && !lowerQuery.includes('what is') && !lowerQuery.includes('about'))) {
         // Collect all client names from lists
         const allClients: string[] = []
         for (const data of csvData) {
@@ -520,25 +531,16 @@ async function searchKnowledge(query: string): Promise<string | null> {
       }
       
       if (results.length > 0) {
-        // Combine results with separator
-        let combinedResults = results.slice(0, 2).join('\n\n---\n\n')
+        // Remove any remaining links from results
+        const cleanedResults = results.map(result => 
+          result.replace(/https?:\/\/[^\s\n]+/g, '').trim()
+        ).filter(result => result.length > 0)
         
-        // Check if results already contain links - if so, don't add duplicate "Learn more at"
-        const hasLinks = /https?:\/\/[^\s\n]+/.test(combinedResults)
+        // Limit results to avoid overwhelming responses
+        const finalResults = cleanedResults.slice(0, 3)
         
-        // Only add "Learn more at" if there's no link in the response, or if it's a futurelabstudios link
-        if (!hasLinks) {
-          const url = results[0].match(/https?:\/\/[^\s\n]+/)?.[0] || 'https://futurelabstudios.com'
-          combinedResults += `\n\nLearn more at ${url}`
-        } else {
-          // If links exist but they're external, add a general knowledge hub link
-          const hasFutureLabLink = /futurelabstudios\.com/.test(combinedResults)
-          if (!hasFutureLabLink) {
-            combinedResults += `\n\nExplore more resources at https://futurelabstudios.com/knowledge-hub`
-          }
-        }
-        
-        return combinedResults
+        // Combine results with cleaner separator (no source labels, no links)
+        return finalResults.join('\n\n---\n\n')
       }
     }
   } catch (error) {
@@ -546,15 +548,13 @@ async function searchKnowledge(query: string): Promise<string | null> {
   }
   
   // PRIORITY 3: Fallback to hardcoded knowledge base
-  // Search pricing information FIRST (before other queries)
-  if (lowerQuery.includes('paid') || lowerQuery.includes('free') || lowerQuery.includes('price') || lowerQuery.includes('cost') || lowerQuery.includes('pricing') || lowerQuery.includes('fee') || lowerQuery.includes('charge') || lowerQuery.includes('how much')) {
-    return `FutureLab Studios offers both paid services and free resources:\n\nPaid Services:\n• AI Enablement Workshops - Custom pricing based on team size and program\n• Custom AI Tools - Project-based pricing tailored to your needs\n• Fractional CTO Services - Flexible engagement models\n\nFree Resources:\n• Knowledge Hub - Free AI resources, tutorials, and learning materials\n• Open Community - Join our WhatsApp community for free\n\nFor specific pricing, please contact us at contact@futurelabstudios.com or visit https://futurelabstudios.com/our-work to learn more about our offerings.`
-  }
   
   // Search organizations/clients worked with
   if (lowerQuery.includes('organis') || lowerQuery.includes('organiz') || lowerQuery.includes('client') || 
       lowerQuery.includes('partner') || lowerQuery.includes('worked with') || lowerQuery.includes('work with') ||
-      (lowerQuery.includes('who') && lowerQuery.includes('work'))) {
+      (lowerQuery.includes('who') && lowerQuery.includes('work')) ||
+      (lowerQuery.includes('companies') && (lowerQuery.includes('work') || lowerQuery.includes('with'))) ||
+      (lowerQuery.includes('company') && (lowerQuery.includes('work') || lowerQuery.includes('with')) && !lowerQuery.includes('what is') && !lowerQuery.includes('about'))) {
     return `FutureLab Studios has worked with various organizations across different sectors including:\n\n• Catalyst Management Services\n• International Money Matters\n• India Alternatives\n• Kaivalya Education Foundation\n• Love in Store\n• Laqshya Media Group\n• Quantum Consumer Solutions\n• Access Development Services\n• ACH Management Services\n• Adda247\n• AISECT\n• Development Management Institute\n• Dhwani RIS\n• IRMA\n• ISDM\n• Parivaar Mission\n• Swami Sivananda Memorial Institute\n• Swasti\n• Vrutti Livelihood\n• Thermo Procus\n\nWe've delivered AI enablement workshops, custom AI tools, and strategic technology leadership to organizations across India, South East Asia, Africa, and Middle East.\n\nLearn more at https://futurelabstudios.com`
   }
   
@@ -741,6 +741,7 @@ export function ChatWidget({ fullScreen = false, onClose }: ChatWidgetProps) {
   const [state, setState] = useState<ConversationState>({ step: 'greeting', clarifyingAnswers: [] })
   const [isListening, setIsListening] = useState(false)
   const [isProcessing, setIsProcessing] = useState(false)
+  const [isTyping, setIsTyping] = useState(false)
   const [isExpanded, setIsExpanded] = useState(fullScreen)
   const [voiceSupported, setVoiceSupported] = useState(false)
   const [voiceError, setVoiceError] = useState<string | null>(null)
@@ -768,6 +769,7 @@ export function ChatWidget({ fullScreen = false, onClose }: ChatWidgetProps) {
   const noAudioStartTimeRef = useRef<number | null>(null) // Track when audio goes to 0
   const callTimerRef = useRef<NodeJS.Timeout | null>(null)
   const voiceCallRecognitionRef = useRef<any>(null)
+  const isRecognitionActiveRef = useRef<boolean>(false) // Prevent duplicate recognition starts
   const currentUtteranceRef = useRef<SpeechSynthesisUtterance | null>(null)
   const isInVoiceCallRef = useRef<boolean>(false)
   const isMutedRef = useRef<boolean>(false)
@@ -1305,8 +1307,15 @@ export function ChatWidget({ fullScreen = false, onClose }: ChatWidgetProps) {
     console.log('🎤 Starting voice call listening...', { 
       isMuted: isMutedRef.current, 
       isAISpeaking: isAISpeakingRef.current,
-      isInVoiceCall: isInVoiceCallRef.current 
+      isInVoiceCall: isInVoiceCallRef.current,
+      isRecognitionActive: isRecognitionActiveRef.current
     })
+    
+    // Prevent duplicate starts - if recognition is already active, don't start another
+    if (isRecognitionActiveRef.current) {
+      console.log('⏳ Recognition already active, skipping duplicate start')
+      return
+    }
     
     // Use refs to check current state
     if (isMutedRef.current || isAISpeakingRef.current || !isInVoiceCallRef.current) {
@@ -1320,7 +1329,21 @@ export function ChatWidget({ fullScreen = false, onClose }: ChatWidgetProps) {
       return
     }
     
+    // Stop any existing recognition first
+    if (voiceCallRecognitionRef.current) {
+      try {
+        voiceCallRecognitionRef.current.onend = null
+        voiceCallRecognitionRef.current.onerror = null
+        voiceCallRecognitionRef.current.onresult = null
+        voiceCallRecognitionRef.current.abort()
+      } catch (e) {}
+      voiceCallRecognitionRef.current = null
+    }
+    
     try {
+      // Mark as active before starting
+      isRecognitionActiveRef.current = true
+      
       const recognition = new SpeechRecognition()
       recognition.continuous = false // Stop after each utterance
       recognition.interimResults = true
@@ -1349,6 +1372,8 @@ export function ChatWidget({ fullScreen = false, onClose }: ChatWidgetProps) {
         
         if (finalTranscript.trim()) {
           console.log('📝 Got final transcript:', finalTranscript.trim())
+          // Reset interrupt flag when we get valid input (user is speaking after interrupt)
+          wasInterruptedRef.current = false
           // User finished speaking - process the message
           processVoiceCallMessage(finalTranscript.trim())
         }
@@ -1356,6 +1381,9 @@ export function ChatWidget({ fullScreen = false, onClose }: ChatWidgetProps) {
       
       recognition.onerror = (event: any) => {
         console.log('Voice call recognition error:', event.error)
+        // Mark as inactive on error
+        isRecognitionActiveRef.current = false
+        
         if (event.error === 'no-speech') {
           // Restart listening if no speech detected - use refs for current state
           console.log('🤫 No speech detected, will restart...')
@@ -1363,31 +1391,40 @@ export function ChatWidget({ fullScreen = false, onClose }: ChatWidgetProps) {
             if (isInVoiceCallRef.current && !isMutedRef.current && !isAISpeakingRef.current) {
               startVoiceCallListening()
             }
-          }, 200) // Reduced delay
+          }, 300)
+        } else if (event.error === 'aborted') {
+          // Aborted - only restart if conditions are right and not already restarting
+          console.log('⚠️ Recognition aborted')
         }
       }
       
       recognition.onend = () => {
         console.log('🔴 Voice call recognition ended')
+        // Mark as inactive
+        isRecognitionActiveRef.current = false
+        voiceCallRecognitionRef.current = null
+        
         // Auto-restart if still in call and not muted and AI not speaking - use refs
         setTimeout(() => {
-          if (isInVoiceCallRef.current && !isMutedRef.current && !isAISpeakingRef.current) {
+          if (isInVoiceCallRef.current && !isMutedRef.current && !isAISpeakingRef.current && !wasInterruptedRef.current) {
             console.log('🔄 Auto-restarting voice call listening...')
             startVoiceCallListening()
           } else {
             console.log('❌ Not restarting - conditions:', {
               inCall: isInVoiceCallRef.current,
               muted: isMutedRef.current,
-              aiSpeaking: isAISpeakingRef.current
+              aiSpeaking: isAISpeakingRef.current,
+              interrupted: wasInterruptedRef.current
             })
           }
-        }, 150) // Reduced delay for faster restart
+        }, 200)
       }
       
       voiceCallRecognitionRef.current = recognition
       recognition.start()
     } catch (error) {
       console.error('Error starting voice call listening:', error)
+      isRecognitionActiveRef.current = false
       // Try again after a delay
       setTimeout(() => {
         if (isInVoiceCallRef.current && !isMutedRef.current && !isAISpeakingRef.current) {
@@ -1401,9 +1438,15 @@ export function ChatWidget({ fullScreen = false, onClose }: ChatWidgetProps) {
   const processVoiceCallMessage = useCallback(async (userText: string) => {
     console.log('🔄 Processing voice call message:', userText)
     
+    // Reset interrupt flag when processing new input
+    wasInterruptedRef.current = false
+    
     // Stop current recognition
+    isRecognitionActiveRef.current = false
     if (voiceCallRecognitionRef.current) {
       try {
+        voiceCallRecognitionRef.current.onend = null
+        voiceCallRecognitionRef.current.onerror = null
         voiceCallRecognitionRef.current.stop()
         voiceCallRecognitionRef.current = null
       } catch (e) {}
@@ -1428,8 +1471,23 @@ export function ChatWidget({ fullScreen = false, onClose }: ChatWidgetProps) {
     const knowledgeResult = await searchKnowledge(userText)
     let responseText = ''
     
-    if (knowledgeResult) {
+    // Try OpenAI first with knowledge context
+    const openAIResponse = await getOpenAIResponse(
+      userText,
+      knowledgeResult,
+      messages
+    )
+    
+    if (openAIResponse) {
       // Clean up the response for voice (remove URLs and formatting)
+      responseText = openAIResponse
+        .replace(/https?:\/\/[^\s\n]+/g, '')
+        .replace(/Learn more at\s*/g, '')
+        .replace(/---/g, '')
+        .replace(/\n+/g, ' ')
+        .trim()
+    } else if (knowledgeResult) {
+      // Fallback to knowledge result
       responseText = knowledgeResult
         .replace(/https?:\/\/[^\s\n]+/g, '')
         .replace(/Learn more at\s*/g, '')
@@ -1487,6 +1545,7 @@ export function ChatWidget({ fullScreen = false, onClose }: ChatWidgetProps) {
     
     // Mark as interrupted to prevent any callbacks from doing anything
     wasInterruptedRef.current = true
+    isRecognitionActiveRef.current = false
     
     // Update refs FIRST to prevent any restarts
     isInVoiceCallRef.current = false
@@ -1502,6 +1561,9 @@ export function ChatWidget({ fullScreen = false, onClose }: ChatWidgetProps) {
     // Stop recognition immediately
     if (voiceCallRecognitionRef.current) {
       try {
+        voiceCallRecognitionRef.current.onend = null
+        voiceCallRecognitionRef.current.onerror = null
+        voiceCallRecognitionRef.current.onresult = null
         voiceCallRecognitionRef.current.abort() // Use abort for immediate stop
       } catch (e) {
         try {
@@ -1564,35 +1626,49 @@ export function ChatWidget({ fullScreen = false, onClose }: ChatWidgetProps) {
   const interruptAI = useCallback(() => {
     console.log('🛑 Interrupting AI...')
     
-    // Mark as interrupted - this prevents the speakText callback from starting listening
-    wasInterruptedRef.current = true
-    
-    // Cancel speech synthesis FIRST
+    // Cancel speech synthesis IMMEDIATELY - stop AI from talking
     if (typeof window !== 'undefined' && window.speechSynthesis) {
       window.speechSynthesis.cancel()
+      console.log('🔇 Speech synthesis cancelled')
     }
     
-    // Mark as not speaking
+    // Mark as not speaking IMMEDIATELY
     setIsAISpeaking(false)
     isAISpeakingRef.current = false
     setCallStatus('listening')
     
-    // Stop any existing recognition
+    // Stop any existing recognition IMMEDIATELY and reset the active flag
+    isRecognitionActiveRef.current = false
     if (voiceCallRecognitionRef.current) {
       try {
-        voiceCallRecognitionRef.current.stop()
-        voiceCallRecognitionRef.current = null
-      } catch (e) {}
+        // Remove event handlers to prevent onend from interfering
+        voiceCallRecognitionRef.current.onend = null
+        voiceCallRecognitionRef.current.onerror = null
+        voiceCallRecognitionRef.current.onresult = null
+        voiceCallRecognitionRef.current.abort() // Use abort for immediate stop
+        console.log('🛑 Aborted recognition on interrupt')
+      } catch (e) {
+        console.log('Error aborting recognition:', e)
+      }
+      voiceCallRecognitionRef.current = null
     }
     
-    // Start listening immediately (minimal delay)
+    // Reset interrupt flag so listening can start
+    wasInterruptedRef.current = false
+    
+    // Start listening after a proper delay for browser to clean up
     if (!isMutedRef.current && isInVoiceCallRef.current) {
+      // Give browser time to clean up before starting new recognition
       setTimeout(() => {
         console.log('🎤 Starting to listen after interrupt...')
         if (isInVoiceCallRef.current && !isMutedRef.current && !isAISpeakingRef.current) {
           startVoiceCallListening()
+        } else {
+          console.log('❌ Cannot start listening - conditions not met')
         }
-      }, 100) // Reduced from 600ms to 100ms
+      }, 300)
+    } else {
+      console.log('❌ Cannot start listening - muted or not in call')
     }
   }, [startVoiceCallListening])
   
@@ -1654,6 +1730,42 @@ export function ChatWidget({ fullScreen = false, onClose }: ChatWidgetProps) {
     }
   }
 
+  // Helper function to get OpenAI response
+  const getOpenAIResponse = async (userInput: string, knowledgeContext: string | null, conversationHistory: ChatMessage[]): Promise<string> => {
+    setIsTyping(true)
+    try {
+      // Build messages array from conversation history (last 10 messages for context)
+      const recentMessages = conversationHistory.slice(-10).map(msg => ({
+        role: msg.role === 'user' ? 'user' : 'assistant',
+        content: msg.content,
+      }))
+
+      const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          messages: [
+            ...recentMessages,
+            { role: 'user', content: userInput },
+          ],
+          knowledgeContext,
+        }),
+      })
+
+      if (response.ok) {
+        const data = await response.json()
+        setIsTyping(false)
+        return data.response || ''
+      }
+    } catch (error) {
+      console.error('Error calling OpenAI API:', error)
+    }
+    setIsTyping(false)
+    return ''
+  }
+
   const processConversation = async (userInput: string) => {
     let newState = { ...state }
     let assistantResponse = ''
@@ -1704,16 +1816,40 @@ export function ChatWidget({ fullScreen = false, onClose }: ChatWidgetProps) {
       return
     }
     
-    // If user is asking a question or for help, provide helpful response first
+    // If user is asking a question or for help, use OpenAI with knowledge context
+    // Always provide FutureLab context, even if no specific knowledge match
     if (isGeneralHelp || knowledgeResult) {
-      // For general help requests without specific knowledge match
-      if (isGeneralHelp && !knowledgeResult) {
-        assistantResponse = `I'd be happy to help! FutureLab Studios offers three main services:\n\n1. AI Enablement Workshops - Hands-on AI literacy programs for teams and communities\n2. Custom AI Tools - Production-ready AI solutions tailored to your workflows\n3. Fractional CTO Services - Strategic technology leadership on-demand\n\nWe also have a free Knowledge Hub with AI resources, tutorials, and learning materials.\n\nWhat would you like to know more about? You can ask about our services, pricing, workshops, tools, or anything else about FutureLab Studios.`
-      } else if (knowledgeResult) {
-        // User is asking about the company - provide knowledge-based answer
-        // For pricing questions, don't add the extra prompt
-        const followUp = isPricingQuestion ? '' : "\n\nWhat else would you like to know?"
-        assistantResponse = knowledgeResult + followUp
+      // Build default FutureLab context if no specific knowledge found
+      const defaultContext = `FutureLab Studios is an AI enablement company that helps organizations adopt AI through:
+- AI Enablement Workshops: Hands-on AI literacy programs for teams and communities
+- Custom AI Tools: Production-ready AI solutions tailored to workflows
+- Fractional CTO Services: Strategic technology leadership on-demand
+- Knowledge Hub: Free AI resources, tutorials, and learning materials
+
+Company tagline: "Enabling Abundance"
+Founded: 2024
+Headquarters: Gurugram, India
+Impact: 150+ workshops, 60+ organizations, 40K+ community members, 150K+ people impacted`
+      
+      const contextToUse = knowledgeResult || defaultContext
+      
+      // Get OpenAI response with knowledge context
+      const openAIResponse = await getOpenAIResponse(
+        userInput,
+        contextToUse,
+        messages
+      )
+      
+      if (openAIResponse) {
+        assistantResponse = openAIResponse
+      } else {
+        // Fallback to knowledge result or default response
+        if (knowledgeResult) {
+          const followUp = isPricingQuestion ? '' : "\n\nWhat else would you like to know?"
+          assistantResponse = knowledgeResult + followUp
+        } else if (isGeneralHelp) {
+          assistantResponse = `I'd be happy to help! FutureLab Studios offers three main services:\n\n1. AI Enablement Workshops - Hands-on AI literacy programs for teams and communities\n2. Custom AI Tools - Production-ready AI solutions tailored to your workflows\n3. Fractional CTO Services - Strategic technology leadership on-demand\n\nWe also have a free Knowledge Hub with AI resources, tutorials, and learning materials.\n\nWhat would you like to know more about? You can ask about our services, pricing, workshops, tools, or anything else about FutureLab Studios.`
+        }
       }
       
       setState(newState)
@@ -1929,6 +2065,9 @@ export function ChatWidget({ fullScreen = false, onClose }: ChatWidgetProps) {
 
     setState(newState)
 
+    // Hide typing indicator before adding message
+    setIsTyping(false)
+
     // Prevent duplicate assistant messages
     setTimeout(() => {
       const assistantMessage: ChatMessage = {
@@ -2053,6 +2192,22 @@ export function ChatWidget({ fullScreen = false, onClose }: ChatWidgetProps) {
               {message.content}
             </motion.div>
           ))}
+          {/* Typing indicator */}
+          {isTyping && (
+            <motion.div
+              initial={{ opacity: 0, y: 8, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.98 }}
+              transition={{ duration: 0.2 }}
+              className="w-fit bg-white border border-slate-100 rounded-2xl rounded-tl-md px-2.5 py-2 text-slate-700 shadow-sm"
+            >
+              <div className="flex items-center gap-1">
+                <span className="w-2 h-2 bg-slate-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+                <span className="w-2 h-2 bg-slate-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+                <span className="w-2 h-2 bg-slate-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+              </div>
+            </motion.div>
+          )}
         </AnimatePresence>
         <div ref={messagesEndRef} />
       </div>

@@ -2,11 +2,13 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { Menu, X } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
+import logoImg from './logo.png'
 
 export function Header() {
   const pathname = usePathname()
@@ -20,7 +22,8 @@ export function Header() {
   
   return (
     <header className="flex items-center justify-between px-5 md:px-8 py-5 border-b border-gray-200" style={{ backgroundColor: '#f5f5f5' }}>
-      <Link href="/" className="text-xl font-semibold tracking-wide" style={{ color: '#262626' }}>
+      <Link href="/" className="flex items-center gap-2 text-xl font-semibold tracking-wide" style={{ color: '#262626' }}>
+        <Image src={logoImg} alt="FutureLab Studios Logo" width={32} height={32} className="rounded-sm" />
         futurelab <span className="font-light" style={{ color: '#52525b' }}>studios</span>
       </Link>
       
@@ -106,10 +109,11 @@ export function Header() {
                 <div className="flex items-center justify-between px-5 py-5 border-b border-gray-200">
                   <Link 
                     href="/" 
-                    className="text-xl font-semibold tracking-wide" 
+                    className="flex items-center gap-2 text-xl font-semibold tracking-wide" 
                     style={{ color: '#262626' }}
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
+                    <Image src={logoImg} alt="FutureLab Studios Logo" width={28} height={28} className="rounded-sm" />
                     futurelab <span className="font-light" style={{ color: '#52525b' }}>studios</span>
                   </Link>
                   <button
